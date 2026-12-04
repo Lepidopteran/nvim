@@ -22,4 +22,4 @@ if vim.g.neovide then
 	vim.g.guifont = "JetBrainsMono Nerd Font:h12"
 end
 
-require("init")
+require("core")

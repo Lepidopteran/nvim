@@ -11,6 +11,12 @@ vim.opt.shiftwidth = 2
 vim.opt.softtabstop = 0
 vim.opt.expandtab = false
 vim.opt.smartindent = true
+vim.g.termguicolors = true
+vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+vim.diagnostic.config({ virtual_text = false })
 
 vim.keymap.set("n", "<c-h>", "<c-w>h")
 vim.keymap.set("n", "<c-j>", "<c-w>j")
@@ -23,59 +29,42 @@ if vim.g.neovide then
 end
 
 -- Save file
-vim.keymap.set('n', '<C-s>', '<cmd>w<CR>', { silent = true, noremap = true, desc = 'Save File' })
+vim.keymap.set("n", "<C-s>", "<cmd>w<CR>", { silent = true, noremap = true, desc = "Save File" })
 
 -- Clear highlights
-vim.keymap.set('n', '<esc>', '<cmd>noh<CR>', { silent = true, noremap = true, desc = 'Clear Highlights' })
+vim.keymap.set("n", "<esc>", "<cmd>noh<CR>", { silent = true, noremap = true, desc = "Clear Highlights" })
 
--- Clipboard operations (Normal + Visual mode)
-vim.keymap.set('n', '<leader>d', '"+d', { silent = true, noremap = true, desc = 'Cut to clipboard' })
-vim.keymap.set('n', '<leader>p', '"+p', { silent = true, noremap = true, desc = 'Paste from clipboard' })
-vim.keymap.set('n', '<leader>x', '"+x', { silent = true, noremap = true, desc = 'Cut to clipboard' })
-vim.keymap.set('n', '<leader>y', '"+y', { silent = true, noremap = true, desc = 'Copy to clipboard' })
-
--- Clipboard operations (Visual mode only)
-vim.keymap.set('v', '<leader>d', '"+d', { silent = true, noremap = true, desc = 'Cut to clipboard' })
-vim.keymap.set('v', '<leader>p', '"+p', { silent = true, noremap = true, desc = 'Paste from clipboard' })
-vim.keymap.set('v', '<leader>x', '"+x', { silent = true, noremap = true, desc = 'Cut to clipboard' })
-vim.keymap.set('v', '<leader>y', '"+y', { silent = true, noremap = true, desc = 'Copy to clipboard' })
+vim.keymap.set({ "n", "v" }, "<leader>d", '"+d', { desc = "Cut to clipboard" })
+vim.keymap.set({ "n", "v" }, "<leader>p", '"+p', { desc = "Paste from clipboard" })
+vim.keymap.set({ "n", "v" }, "<leader>x", '"+x', { desc = "Cut to clipboard" })
+vim.keymap.set({ "n", "v" }, "<leader>y", '"+y', { desc = "Copy to clipboard" })
 
 -- Paste without yanking (Visual mode)
-vim.keymap.set('x', 'p', 'P', { silent = true, noremap = true, desc = 'Paste without yanking' })
-
--- Buffers group (header)
-vim.keymap.set('n', '<leader>b', '', { silent = true, noremap = true, desc = 'Buffers' })
+vim.keymap.set("x", "p", "P", { silent = true, noremap = true, desc = "Paste without yanking" })
 
 -- Buffer commands
-vim.keymap.set('n', '<leader>bc', '<cmd>bdelete<cr>', { silent = true, noremap = true, desc = 'Close Buffer' })
-vim.keymap.set('n', '<leader>bn', '<cmd>bnext<cr>', { silent = true, noremap = true, desc = 'Next Buffer' })
-vim.keymap.set('n', '<leader>bp', '<cmd>bprevious<cr>', { silent = true, noremap = true, desc = 'Previous Buffer' })
+vim.keymap.set("n", "<leader>bc", "<cmd>bdelete<cr>", { silent = true, noremap = true, desc = "Close Buffer" })
+vim.keymap.set("n", "<leader>bn", "<cmd>bnext<cr>", { silent = true, noremap = true, desc = "Next Buffer" })
+vim.keymap.set("n", "<leader>bp", "<cmd>bprevious<cr>", { silent = true, noremap = true, desc = "Previous Buffer" })
 
 -- Filesystem group (header)
-vim.keymap.set('n', '<leader>e', '', { silent = true, noremap = true, desc = 'Filesystem' })
+vim.keymap.set("n", "<leader>e", "", { silent = true, noremap = true, desc = "Filesystem" })
 
--- Open current file directory in filesystem
-vim.keymap.set('n', '<leader>ed', '', {
-	silent = true, 
-	noremap = true, 
-	desc = 'Open Current File Directory in Filesystem',
-	callback = function()
-		vim.ui.open(vim.fn.expand('%:p:h'))
-	end
-})
+gh = function(x)
+	return "https://github.com/" .. x
+end
 
--- Open project directory in filesystem
-vim.keymap.set('n', '<leader>ep', '', {
-	silent = true, 
-	noremap = true, 
-	desc = 'Open Project Directory in Filesystem',
-	callback = function()
-		vim.ui.open(vim.fs.root(0, { '.git' }) or vim.fn.getcwd())
-	end
-})
+vim.pack.add({
+	{ src = gh("rebelot/kanagawa.nvim") },
+}, { confirm = false })
+
+vim.cmd("colorscheme kanagawa")
 
 require("core")
+require("git")
 require("blink")
-require("search")
+require("filesystem")
 require("treesitter")
-
+require("tools")
+require("formatting")
+require("search")

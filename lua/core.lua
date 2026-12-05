@@ -1,38 +1,13 @@
-vim.g.termguicolors = true
-vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+-- Theme
 
-gh = function(x) return 'https://github.com/' .. x end
-
-vim.g.mapleader = " "
-vim.g.maplocalleader = "\\"
+-- UI Setup
 
 vim.pack.add({
-	-- UI
-	{ src = gh("rebelot/kanagawa.nvim")},
-	{ src = gh ("nvim-lualine/lualine.nvim")},
-	{ src = gh ("j-hui/fidget.nvim")},
-
-	-- File Management
+	{ src = gh("nvim-lualine/lualine.nvim") },
+	{ src = gh("j-hui/fidget.nvim") },
+	{ src = gh("nvim-mini/mini.clue") },
 	{ src = gh("nvim-mini/mini.icons") },
-	{ src = gh("stevearc/oil.nvim") },
-	{ src = gh("malewicz1337/oil-git.nvim") },
-	{ src = gh("JezerM/oil-lsp-diagnostics.nvim") },
-
-	-- Formatting
-	{ src = gh("stevearc/conform.nvim")},
-
-	-- LSP
-	{ src = gh("neovim/nvim-lspconfig") },
-
-	-- Tools
-	{ src = gh("mason-org/mason-lspconfig.nvim" )},
-	{ src = gh("mason-org/mason.nvim") },
 }, { confirm = false })
-
-require("mason").setup({})
-require("mason-lspconfig").setup(require("configs.mason_lsp"))
-
-vim.cmd("colorscheme kanagawa")
 
 require("lualine").setup({
 	sections = {
@@ -42,8 +17,130 @@ require("lualine").setup({
 
 require("fidget").setup({})
 
-require("oil").setup(require("configs.oil"))
-require("conform").setup(require("configs.conform"))
+local miniclue = require("mini.clue")
+miniclue.setup({
+	triggers = {
+		-- Leader triggers
+		{ mode = { "n", "x" }, keys = "<Leader>" },
 
-vim.keymap.set("n", "<leader>eo", require("oil").open_float, { desc = "Open File Explorer", silent = true })
+		-- `[` and `]` keys
+		{ mode = "n", keys = "[" },
+		{ mode = "n", keys = "]" },
 
+		-- Built-in completion
+		{ mode = "i", keys = "<C-x>" },
+
+		-- `g` key
+		{ mode = { "n", "x" }, keys = "g" },
+
+		-- Marks
+		{ mode = { "n", "x" }, keys = "'" },
+		{ mode = { "n", "x" }, keys = "`" },
+
+		-- Registers
+		{ mode = { "n", "x" }, keys = '"' },
+		{ mode = { "i", "c" }, keys = "<C-r>" },
+
+		-- Window commands
+		{ mode = "n", keys = "<C-w>" },
+
+		-- `z` key
+		{ mode = { "n", "x" }, keys = "z" },
+	},
+
+	window = { delay = 0 },
+
+	clues = {
+		-- Enhance this by adding descriptions for <Leader> mapping groups
+		miniclue.gen_clues.square_brackets(),
+		miniclue.gen_clues.builtin_completion(),
+		miniclue.gen_clues.g(),
+		miniclue.gen_clues.marks(),
+		miniclue.gen_clues.registers(),
+		miniclue.gen_clues.windows(),
+		miniclue.gen_clues.z(),
+	},
+})
+
+-- LSP Setup
+
+vim.pack.add({
+	{ src = gh("mason-org/mason-lspconfig.nvim") },
+	{ src = gh("mason-org/mason.nvim") },
+	{ src = gh("neovim/nvim-lspconfig") },
+	{ src = gh("rachartier/tiny-inline-diagnostic.nvim") },
+}, { confirm = false })
+
+require("mason").setup({})
+require("mason-lspconfig").setup({
+	ensure_installed = {
+		-- Lua
+		"lua_ls",
+
+		-- Markdown
+		"marksman",
+
+		-- Python
+
+		"basedpyright",
+		"ruff",
+
+		-- Web Dev
+		"biome",
+		"oxlint",
+		"html",
+		"cssls",
+		"ts_ls",
+		"tailwindcss",
+		"astro",
+		"svelte",
+
+		-- Config
+		"groovyls",
+		"jsonls",
+		"yamlls",
+
+		-- Formatting
+		"dprint",
+
+		-- Java
+		"jdtls",
+		"gradle_ls",
+
+		-- C/C++
+		"clangd",
+
+		-- C# disabled for now till the registry gets updated
+		-- "omnisharp",
+
+		-- Spelling
+		"typos_lsp",
+
+		-- UI
+		"slint_lsp",
+	},
+
+	automatic_enable = {
+		"biome",
+		"oxlint",
+		"dprint",
+		"slint_lsp",
+		"html",
+		"cssls",
+		"tailwindcss",
+		"lua_ls",
+		"basedpyright",
+		"astro",
+		"svelte",
+		"clangd",
+		"jdtls",
+		"gdscript",
+		"jsonls",
+		"yamlls",
+		"ruff",
+		"gradle_ls",
+		"groovyls",
+	},
+})
+
+require("tiny-inline-diagnostic").setup()

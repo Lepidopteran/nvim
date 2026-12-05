@@ -2,7 +2,7 @@ vim.pack.add({
 	{ src = gh("stevearc/oil.nvim") },
 	{ src = gh("malewicz1337/oil-git.nvim") },
 	{ src = gh("JezerM/oil-lsp-diagnostics.nvim") },
-})
+}, { confirm = false })
 
 require("oil").setup({
 	delete_to_trash = true,

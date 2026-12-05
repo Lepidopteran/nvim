@@ -18,13 +18,16 @@ vim.pack.add({
 	{ src = gh("malewicz1337/oil-git.nvim") },
 	{ src = gh("JezerM/oil-lsp-diagnostics.nvim") },
 
+	-- Formatting
+	{ src = gh("stevearc/conform.nvim")},
+
 	-- LSP
 	{ src = gh("neovim/nvim-lspconfig") },
 
 	-- Tools
 	{ src = gh("mason-org/mason-lspconfig.nvim" )},
 	{ src = gh("mason-org/mason.nvim") },
-})
+}, { confirm = false })
 
 require("mason").setup({})
 require("mason-lspconfig").setup(require("configs.mason_lsp"))
@@ -40,5 +43,7 @@ require("lualine").setup({
 require("fidget").setup({})
 
 require("oil").setup(require("configs.oil"))
+require("conform").setup(require("configs.conform"))
+
 vim.keymap.set("n", "<leader>eo", require("oil").open_float, { desc = "Open File Explorer", silent = true })
 

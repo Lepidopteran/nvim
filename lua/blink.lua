@@ -6,7 +6,7 @@ vim.pack.add({
 
 local cmp = require('blink.cmp')
 
-cmp.build():pwait()
+cmp.build()
 cmp.setup(
 	{
     -- 'default' (recommended) for mappings similar to built-in completions (C-y to accept)
@@ -33,6 +33,6 @@ cmp.setup(
     -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
     -- You may use a lua implementation instead by using `implementation = "lua"`
     -- See the fuzzy documentation for more information
-    fuzzy = { implementation = "rust" }
+    fuzzy = { implementation = "prefer_rust_with_warning" }
 	}
 )

@@ -9,7 +9,7 @@ local treesitter = require("configs.treesitter")
 local languages = treesitter.languages
 local configs = treesitter.configs
 
-require('nvim-treesitter').install(languages)
+require("nvim-treesitter").install(languages)
 
 for _, lang in ipairs(languages) do
 	local lang_config = configs and configs[lang]
@@ -25,5 +25,7 @@ vim.api.nvim_create_autocmd("FileType", {
 	pattern = languages,
 	callback = function()
 		vim.treesitter.start()
+		vim.opt.foldmethod = "expr"
+		vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 	end,
 })

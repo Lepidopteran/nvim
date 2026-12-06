@@ -89,7 +89,7 @@ vim.keymap.set("n", "<leader>eo", require("oil").open_float, { desc = "Open File
 
 vim.pack.add({
 	{ src = gh("nvim-lualine/lualine.nvim") },
-	{ src = gh("j-hui/fidget.nvim") },
+	{ src = gh("nvim-mini/mini.notify") },
 	{ src = gh("nvim-mini/mini.clue") },
 	{ src = gh("nvim-mini/mini.icons") },
 }, { confirm = false })
@@ -100,7 +100,7 @@ require("lualine").setup({
 	},
 })
 
-require("fidget").setup({})
+require("mini.notify").setup({})
 
 local miniclue = require("mini.clue")
 miniclue.setup({

@@ -15,6 +15,7 @@ vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99
 vim.g.termguicolors = true
 vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+vim.opt.timeoutlen = 100
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"

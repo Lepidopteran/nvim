@@ -254,6 +254,66 @@ vim.keymap.set("n", "<leader>li", function()
 	vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
 end, { desc = "Toggle Inlay Hints" })
 
+-- Formatting
+
+vim.pack.add({
+	{ src = gh("stevearc/conform.nvim") },
+}, { confirm = false })
+
+require("conform").setup({
+	default_format_opts = {
+		lsp_format = "fallback",
+		stop_after_first = true,
+		quiet = false,
+		timeout_ms = 1000,
+	},
+	formatters_by_ft = {
+		lua = { "stylua" },
+		javascript = { "dprint", "oxfmt" },
+		javascriptreact = { "dprint", "oxfmt" },
+		typescript = { "dprint", "oxfmt" },
+		typescriptreact = { "dprint", "oxfmt" },
+		astro = { "dprint", "prettier" },
+		json = { "dprint", "oxfmt" },
+		rust = { "rustfmt" },
+		svelte = { "dprint", "prettier" },
+		html = { "dprint", "biome", "oxfmt" },
+		css = { "dprint", "biome", "oxfmt" },
+		scss = { "dprint", "prettier" },
+		cpp = { "clang-format" },
+		c = { "clang-format" },
+		xml = { "xmlformatter" },
+		cs = { "csharpier" },
+		fsharp = { "fantomas" },
+		python = { "ruff_fix", "ruff_format", "ruff_organize_imports", stop_after_first = false },
+		sql = { "sqlfluff" },
+	},
+	formatters = {
+		dprint = {
+			condition = function(_, ctx)
+				return vim.fs.find({ "dprint.json" }, { path = ctx.filename, upward = true })[1] ~= nil
+			end,
+		},
+		biome = {
+			condition = function(_, ctx)
+				return vim.fs.find({ "biome.json" }, { path = ctx.filename, upward = true })[1] ~= nil
+			end,
+		},
+		sqlfluff = {
+			args = { "--dialect", "ansi", "-" },
+		},
+	},
+})
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+	pattern = "*",
+	callback = function(args)
+		require("conform").format({
+			bufnr = args.buf,
+		})
+	end,
+})
+
 -- Open current file directory in filesystem
 vim.keymap.set("n", "<leader>ed", "", {
 	silent = true,
@@ -272,6 +332,35 @@ vim.keymap.set("n", "<leader>ep", "", {
 	callback = function()
 		vim.ui.open(vim.fs.root(0, { ".git" }) or vim.fn.getcwd())
 	end,
+})
+
+-- UX
+
+vim.pack.add({
+	{ src = gh("RRethy/vim-illuminate") },
+	{ src = gh("nvim-mini/mini.surround") },
+	{ src = gh("lukas-reineke/indent-blankline.nvim") },
+	{ src = gh("windwp/nvim-autopairs") },
+	{ src = gh("windwp/nvim-ts-autotag") },
+	{ src = gh("HiPhish/rainbow-delimiters.nvim") },
+}, { confirm = false })
+
+require("mini.surround").setup()
+require("nvim-autopairs").setup({})
+require("ibl").setup({
+	exclude = {
+		filetypes = {
+			"dashboard",
+		},
+	},
+})
+
+require("nvim-ts-autotag").setup({
+	opts = {
+		enable_close = true,
+		enable_rename = true,
+		enable_close_on_slash = false,
+	},
 })
 
 -- Tasks
@@ -404,9 +493,102 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
-require("blink")
-require("editor")
-require("filesystem")
+-- Blink
+
+vim.pack.add({
+	{ src = gh("L3MON4D3/LuaSnip"), version = vim.version.range("2.*") },
+	{ src = gh("saghen/blink.cmp"), version = vim.version.range("1.*") },
+	{ src = gh("rafamadriz/friendly-snippets") },
+}, { confirm = false })
+
+require("blink.cmp").setup({
+	keymap = {
+		preset = "enter",
+		["<C-k>"] = { "select_prev", "fallback" },
+		["<C-j>"] = { "select_next", "fallback" },
+	},
+	sources = {
+		default = { "lsp", "path", "snippets", "buffer" },
+	},
+	snippets = { preset = "luasnip" },
+	completion = {
+		list = {
+			selection = { preselect = false, auto_insert = false },
+		},
+	},
+	fuzzy = { implementation = "prefer_rust_with_warning" },
+	signature = { enabled = true },
+})
+
+vim.pack.add({
+	{ src = gh("ibhagwan/fzf-lua") },
+}, { confirm = false })
+
+vim.keymap.set("n", "<leader>f", "", { silent = true, noremap = true, desc = "Search" })
+vim.keymap.set("n", "<leader>ff", "<cmd>FzfLua files<CR>", { silent = true, noremap = true, desc = "Find Files" })
+vim.keymap.set("n", "<leader>fg", "<cmd>FzfLua live_grep<CR>", { silent = true, noremap = true, desc = "Live Grep" })
+vim.keymap.set("n", "<leader>fb", "<cmd>FzfLua buffers<CR>", { silent = true, noremap = true, desc = "Buffers" })
+vim.keymap.set("n", "<leader>fo", "<cmd>FzfLua oldfiles<CR>", { silent = true, noremap = true, desc = "Old Files" })
+vim.keymap.set("n", "<leader>fm", "<cmd>FzfLua marks<CR>", { silent = true, noremap = true, desc = "Marks" })
+vim.keymap.set("n", "<leader>fz", "<cmd>FzfLua zoxide<CR>", { silent = true, noremap = true, desc = "Zoxide" })
+
+vim.keymap.set("n", "<leader>fS", "", { silent = true, noremap = true, desc = "Symbols" })
+vim.keymap.set(
+	"n",
+	"<leader>fSd",
+	"<cmd>FzfLua lsp_document_symbols<CR>",
+	{ silent = true, noremap = true, desc = "Document Symbols" }
+)
+vim.keymap.set(
+	"n",
+	"<leader>fSw",
+	"<cmd>FzfLua lsp_workspace_symbols<CR>",
+	{ silent = true, noremap = true, desc = "Workspace Symbols" }
+)
+
+vim.keymap.set("n", "<leader>fl", "", { silent = true, noremap = true, desc = "LSP" })
+vim.keymap.set(
+	"n",
+	"<leader>fld",
+	"<cmd>FzfLua lsp_definitions<CR>",
+	{ silent = true, noremap = true, desc = "Definitions" }
+)
+vim.keymap.set(
+	"n",
+	"<leader>flr",
+	"<cmd>FzfLua lsp_references<CR>",
+	{ silent = true, noremap = true, desc = "References" }
+)
+vim.keymap.set(
+	"n",
+	"<leader>fli",
+	"<cmd>FzfLua lsp_implementations<CR>",
+	{ silent = true, noremap = true, desc = "Implementations" }
+)
+vim.keymap.set(
+	"n",
+	"<leader>flt",
+	"<cmd>FzfLua lsp_type_definitions<CR>",
+	{ silent = true, noremap = true, desc = "Type Definitions" }
+)
+
+vim.keymap.set("n", "<leader>fe", "", { silent = true, noremap = true, desc = "Extra" })
+vim.keymap.set("n", "<leader>fec", "<cmd>FzfLua commands<CR>", { silent = true, noremap = true, desc = "Commands" })
+vim.keymap.set("n", "<leader>feh", "<cmd>FzfLua help_tags<CR>", { silent = true, noremap = true, desc = "Help Tags" })
+vim.keymap.set("n", "<leader>fes", "<cmd>FzfLua highlights<CR>", { silent = true, noremap = true, desc = "Highlights" })
+vim.keymap.set(
+	"n",
+	"<leader>few",
+	"<cmd>FzfLua spell_suggest<CR>",
+	{ silent = true, noremap = true, desc = "Spell Suggest" }
+)
+
+vim.keymap.set("n", "<leader>fr", "", { silent = true, noremap = true, desc = "Git" })
+vim.keymap.set("n", "<leader>frc", "<cmd>FzfLua git_commits<CR>", { silent = true, noremap = true, desc = "Commits" })
+vim.keymap.set("n", "<leader>frb", "<cmd>FzfLua git_branches<CR>", { silent = true, noremap = true, desc = "Branches" })
+vim.keymap.set("n", "<leader>frs", "<cmd>FzfLua git_status<CR>", { silent = true, noremap = true, desc = "Status" })
+vim.keymap.set("n", "<leader>frf", "<cmd>FzfLua git_files<CR>", { silent = true, noremap = true, desc = "Files" })
+
+vim.keymap.set("n", "<leader>ft", "<cmd>FzfLua treesitter<CR>", { silent = true, noremap = true, desc = "Treesitter" })
+
 require("tools")
-require("formatting")
-require("search")

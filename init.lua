@@ -457,6 +457,13 @@ require("gitsigns").setup({
 	end,
 })
 
+vim.pack.add({
+	{ src = gh("kdheepak/lazygit.nvim") },
+	{ src = gh("nvim-lua/plenary.nvim") },
+}, { confirm = false })
+
+vim.keymap.set("n", "<Leader>G", "<cmd>LazyGit<CR>", { desc = "Open LazyGit" })
+
 -- Treesitter
 
 vim.pack.add({

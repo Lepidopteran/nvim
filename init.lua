@@ -62,8 +62,6 @@ vim.pack.add({
 
 vim.cmd("colorscheme kanagawa")
 
-require("core")
-
 -- Filesystem
 
 vim.pack.add({

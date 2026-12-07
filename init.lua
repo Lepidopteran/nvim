@@ -119,7 +119,6 @@ require("mini.notify").setup()
 require("mini.pick").setup()
 
 vim.ui.select = require("mini.pick").ui_select
-vim.notify = require("mini.notify").make_notify
 
 require("lualine").setup({
 	sections = {
@@ -685,8 +684,9 @@ local llama_server_url = vim.env.LLAMA_SERVER or "http://127.0.0.1:9931"
 local llama_server_found = false
 
 vim.net.request(llama_server_url .. "/v1/health", {}, function(err)
+	vim.notify("Connecting to " .. llama_server_url, vim.log.levels.DEBUG)
 	if err then
-		vim.notify("Couldn't connect to llama server" .. err)
+		vim.notify("Couldn't connect to llama server" .. err, vim.log.levels.DEBUG)
 		return
 	end
 
@@ -709,6 +709,18 @@ vim.schedule(function()
 								url = llama_server_url,
 								api_key = "TERM",
 								chat_url = "/v1/chat/completions",
+							},
+							handlers = {
+								parse_message_meta = function(self, data)
+									local extra = data.extra
+									if extra and extra.reasoning_content then
+										data.output.reasoning = { content = extra.reasoning_content }
+										if data.output.content == "" then
+											data.output.content = nil
+										end
+									end
+									return data
+								end,
 							},
 						})
 					end,

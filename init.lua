@@ -92,6 +92,7 @@ vim.pack.add({
 	{ src = gh("nvim-mini/mini.notify") },
 	{ src = gh("nvim-mini/mini.clue") },
 	{ src = gh("nvim-mini/mini.icons") },
+	{ src = gh("MeanderingProgrammer/render-markdown.nvim") },
 }, { confirm = false })
 
 require("lualine").setup({
@@ -225,9 +226,11 @@ require("mason-lspconfig").setup({
 		"ruff",
 		"gradle_ls",
 		"groovyls",
+		"ts_ls",
 	},
 })
 
+require("tools")
 require("tiny-inline-diagnostic").setup()
 
 vim.keymap.set("n", "<leader>lk", function()
@@ -640,4 +643,37 @@ vim.keymap.set("n", "<leader>frf", "<cmd>FzfLua git_files<CR>", { silent = true,
 
 vim.keymap.set("n", "<leader>ft", "<cmd>FzfLua treesitter<CR>", { silent = true, noremap = true, desc = "Treesitter" })
 
-require("tools")
+-- Lua
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "lua",
+	once = true,
+	callback = function()
+		vim.pack.add({ { src = gh("folke/lazydev.nvim") } }, { confirm = false })
+
+		require("lazydev").setup({
+			library = {
+				"plenary",
+				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+			},
+		})
+
+		require("blink.cmp").setup({
+			sources = {
+				per_filetype = {
+					lua = { "lazydev", "lsp", "path", "snippets", "buffer" },
+				},
+				providers = {
+					lazydev = {
+						name = "LazyDev",
+						module = "lazydev.integrations.blink",
+						score_offset = 100,
+					},
+				},
+			},
+		})
+	end,
+})
+
+-- Rust
+
+vim.pack.add({ gh("mrcjkb/rustaceanvim") }, { confirm = false })

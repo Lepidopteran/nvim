@@ -343,9 +343,10 @@ vim.pack.add({
 	{ src = gh("windwp/nvim-autopairs") },
 	{ src = gh("windwp/nvim-ts-autotag") },
 	{ src = gh("HiPhish/rainbow-delimiters.nvim") },
+	{ src = gh("akinsho/toggleterm.nvim"), version = vim.version.range("*") },
 }, { confirm = false })
 
-require("mini.surround").setup()
+require("mini.surround").setup({})
 require("nvim-autopairs").setup({})
 require("ibl").setup({
 	exclude = {
@@ -360,6 +361,19 @@ require("nvim-ts-autotag").setup({
 		enable_close = true,
 		enable_rename = true,
 		enable_close_on_slash = false,
+	},
+})
+
+require("toggleterm").setup({
+	open_mapping = [[<c-\>]],
+	direction = "float",
+	float_opts = {
+		border = "rounded",
+		winblend = 3,
+		highlights = {
+			border = "Normal",
+			background = "Normal",
+		},
 	},
 })
 

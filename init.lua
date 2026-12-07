@@ -677,3 +677,62 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Rust
 
 vim.pack.add({ gh("mrcjkb/rustaceanvim") }, { confirm = false })
+
+-- LLMs
+
+local llama_server_url = vim.env.LLAMA_SERVER or "http://127.0.0.1:9931"
+local llama_server_found = false
+
+vim.net.request(llama_server_url .. "/v1/health", {}, function(err)
+	if err then
+		return
+	end
+
+	llama_server_found = true
+end)
+
+vim.schedule(function()
+	if llama_server_found then
+		vim.pack.add({
+			{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("^20.0.0") },
+		}, { confirm = false })
+
+		require("codecompanion").setup({
+			log_level = "DEBUG",
+			adapters = {
+				http = {
+					["llama.cpp"] = function()
+						return require("codecompanion.adapters").extend("openai_compatible", {
+							env = {
+								url = llama_server_url,
+								api_key = "TERM",
+								chat_url = "/v1/chat/completions",
+							},
+						})
+					end,
+				},
+			},
+			display = {
+				chat = {
+					window = {
+						position = "right",
+					},
+				},
+			},
+			interactions = {
+				chat = {
+					adapter = "llama.cpp",
+				},
+				inline = {
+					adapter = "llama.cpp",
+				},
+			},
+		})
+
+		vim.keymap.set("n", "<leader>a", "", { desc = "LLM" })
+		vim.keymap.set("n", "<leader>ap", "<cmd>CodeCompanionActions<CR>", { desc = "Actions" })
+		vim.keymap.set("n", "<leader>aa", "<cmd>CodeCompanionChat Toggle<CR>", { desc = "Toggle Code Companion Chat" })
+		vim.keymap.set("v", "<leader>aa", "<cmd>CodeCompanionChat Add<CR>", { desc = "Add Code to Chat" })
+		vim.keymap.set({ "n", "v" }, "<leader>ai", "<cmd>CodeCompanion<CR>", { desc = "Code Companion Inline" })
+	end
+end)

@@ -63,87 +63,12 @@ vim.pack.add({
 
 vim.cmd("colorscheme kanagawa")
 
--- Filesystem
-
-vim.pack.add({
-	{ src = gh("stevearc/oil.nvim") },
-	{ src = gh("malewicz1337/oil-git.nvim") },
-	{ src = gh("JezerM/oil-lsp-diagnostics.nvim") },
-}, { confirm = false })
-
-require("oil").setup({
-	delete_to_trash = true,
-	watch_for_changes = true,
-	skip_confirm_for_simple_edits = true,
-	lsp_file_methods = {
-		autosave_changes = "unmodified",
-	},
-	float = {
-		padding = 4,
-		border = "rounded",
-	},
-})
-
-vim.keymap.set("n", "<leader>eo", require("oil").open_float, { desc = "Open File Explorer", silent = true })
-
 vim.pack.add({
 	{ src = gh("nvim-lualine/lualine.nvim") },
 	{ src = gh("nvim-lua/plenary.nvim") },
-	{ src = gh("nvim-mini/mini.notify") },
-	{ src = gh("nvim-mini/mini.clue") },
-	{ src = gh("nvim-mini/mini.icons") },
+	{ src = gh("nvim-mini/mini.nvim") },
 	{ src = gh("MeanderingProgrammer/render-markdown.nvim") },
 }, { confirm = false })
-
-require("lualine").setup({
-	sections = {
-		lualine_x = { "overseer" },
-	},
-})
-
--- Notifications
-
-local n_progress = 0
-local in_lsp_progress = function()
-	return n_progress > 0
-end
-
-local lsp_progress_plus = function()
-	n_progress = n_progress + 1
-end
-vim.api.nvim_create_autocmd("LspProgress", { pattern = "begin", callback = lsp_progress_plus })
-local lsp_progress_minus = function()
-	vim.defer_fn(function()
-		n_progress = n_progress - 1
-	end, MiniNotify.config.lsp_progress.duration_last + 1)
-end
-vim.api.nvim_create_autocmd("LspProgress", { pattern = "end", callback = lsp_progress_minus })
-
-local format = function(notif)
-	if not in_lsp_progress() then
-		return MiniNotify.default_format(notif)
-	end
-	notif.hl_group = "Comment"
-	return notif.msg
-end
-
-local window_config = function()
-	if not in_lsp_progress() then
-		return {}
-	end
-
-	local pad = vim.o.cmdheight + (vim.o.laststatus > 0 and 2 or 0)
-	return { anchor = "SE", col = vim.o.columns, row = vim.o.lines - pad, border = "none" }
-end
-
--- Setup 'mini.notify'
-require("mini.notify").setup({
-	lsp_progress = { duration_last = 500 },
-	content = { format = format },
-	window = { winblend = 95, config = window_config },
-})
-
-vim.notify = MiniNotify.make_notify()
 
 local miniclue = require("mini.clue")
 miniclue.setup({
@@ -189,6 +114,41 @@ miniclue.setup({
 		miniclue.gen_clues.z(),
 	},
 })
+
+require("mini.notify").setup()
+require("mini.pick").setup()
+
+vim.ui.select = require("mini.pick").ui_select
+vim.notify = require("mini.notify").make_notify
+
+require("lualine").setup({
+	sections = {
+		lualine_x = { "overseer" },
+	},
+})
+
+-- Filesystem
+
+vim.pack.add({
+	{ src = gh("stevearc/oil.nvim") },
+	{ src = gh("malewicz1337/oil-git.nvim") },
+	{ src = gh("JezerM/oil-lsp-diagnostics.nvim") },
+}, { confirm = false })
+
+require("oil").setup({
+	delete_to_trash = true,
+	watch_for_changes = true,
+	skip_confirm_for_simple_edits = true,
+	lsp_file_methods = {
+		autosave_changes = "unmodified",
+	},
+	float = {
+		padding = 4,
+		border = "rounded",
+	},
+})
+
+vim.keymap.set("n", "<leader>eo", require("oil").open_float, { desc = "Open File Explorer", silent = true })
 
 -- LSP Setup
 
@@ -383,7 +343,6 @@ vim.keymap.set("n", "<leader>ep", "", {
 
 vim.pack.add({
 	{ src = gh("RRethy/vim-illuminate") },
-	{ src = gh("nvim-mini/mini.surround") },
 	{ src = gh("lukas-reineke/indent-blankline.nvim") },
 	{ src = gh("windwp/nvim-autopairs") },
 	{ src = gh("windwp/nvim-ts-autotag") },
@@ -727,6 +686,7 @@ local llama_server_found = false
 
 vim.net.request(llama_server_url .. "/v1/health", {}, function(err)
 	if err then
+		vim.notify("Couldn't connect to llama server" .. err)
 		return
 	end
 
@@ -736,7 +696,7 @@ end)
 vim.schedule(function()
 	if llama_server_found then
 		vim.pack.add({
-			{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("^20.0.0") },
+			{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("^19.0.0") },
 		}, { confirm = false })
 
 		require("codecompanion").setup({

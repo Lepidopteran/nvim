@@ -88,6 +88,7 @@ vim.keymap.set("n", "<leader>eo", require("oil").open_float, { desc = "Open File
 
 vim.pack.add({
 	{ src = gh("nvim-lualine/lualine.nvim") },
+	{ src = gh("nvim-lua/plenary.nvim") },
 	{ src = gh("nvim-mini/mini.notify") },
 	{ src = gh("nvim-mini/mini.clue") },
 	{ src = gh("nvim-mini/mini.icons") },
@@ -387,7 +388,10 @@ end, { desc = "Open Overseer" })
 
 vim.pack.add({
 	{ src = gh("lewis6991/gitsigns.nvim") },
+	{ src = gh("kdheepak/lazygit.nvim") },
 }, { confirm = false })
+
+vim.keymap.set("n", "<Leader>G", "<cmd>LazyGit<CR>", { desc = "Open LazyGit" })
 
 require("gitsigns").setup({
 	on_attach = function(bufnr)
@@ -457,13 +461,6 @@ require("gitsigns").setup({
 		map({ "o", "x" }, "ih", gitsigns.select_hunk, { desc = "Select hunk" })
 	end,
 })
-
-vim.pack.add({
-	{ src = gh("kdheepak/lazygit.nvim") },
-	{ src = gh("nvim-lua/plenary.nvim") },
-}, { confirm = false })
-
-vim.keymap.set("n", "<Leader>G", "<cmd>LazyGit<CR>", { desc = "Open LazyGit" })
 
 -- Treesitter
 

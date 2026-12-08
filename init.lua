@@ -356,6 +356,7 @@ vim.pack.add({
 	{ src = gh("HiPhish/rainbow-delimiters.nvim") },
 	{ src = gh("folke/todo-comments.nvim") },
 	{ src = gh("rmagatti/auto-session") },
+	{ src = gh("brenoprata10/nvim-highlight-colors") },
 	{ src = gh("akinsho/toggleterm.nvim"), version = vim.version.range("*") },
 }, { confirm = false })
 
@@ -404,6 +405,9 @@ require("auto-session").setup({
 		end,
 	},
 })
+
+require("nvim-highlight-colors").setup({ enable_tailwind = true })
+
 require("toggleterm").setup({
 	open_mapping = [[<c-\>]],
 	direction = "float",
@@ -597,6 +601,37 @@ require("blink.cmp").setup({
 	},
 	snippets = { preset = "luasnip" },
 	completion = {
+		draw = {
+			components = {
+				-- customize the drawing of kind icons
+				kind_icon = {
+					text = function(ctx)
+						-- default kind icon
+						local icon = ctx.kind_icon
+						if ctx.item.source_name == "LSP" then
+							local color_item =
+								require("nvim-highlight-colors").format(ctx.item.documentation, { kind = ctx.kind })
+							if color_item and color_item.abbr ~= "" then
+								icon = color_item.abbr
+							end
+						end
+						return icon .. ctx.icon_gap
+					end,
+					highlight = function(ctx)
+						local highlight = "BlinkCmpKind" .. ctx.kind
+						if ctx.item.source_name == "LSP" then
+							local color_item =
+								require("nvim-highlight-colors").format(ctx.item.documentation, { kind = ctx.kind })
+							if color_item and color_item.abbr_hl_group then
+								highlight = color_item.abbr_hl_group
+							end
+						end
+						return highlight
+					end,
+				},
+			},
+		},
+
 		list = {
 			selection = { preselect = false, auto_insert = false },
 		},

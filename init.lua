@@ -149,14 +149,22 @@ require("oil").setup({
 
 vim.keymap.set("n", "<leader>eo", require("oil").open_float, { desc = "Open File Explorer", silent = true })
 
--- LSP Setup
+-- LSP Setup / Debugging
 
 vim.pack.add({
 	{ src = gh("mason-org/mason-lspconfig.nvim") },
 	{ src = gh("mason-org/mason.nvim") },
 	{ src = gh("neovim/nvim-lspconfig") },
 	{ src = gh("rachartier/tiny-inline-diagnostic.nvim") },
+	{ src = gh("mfussenegger/nvim-dap") },
+	{ src = gh("LiadOz/nvim-dap-repl-highlights") },
 }, { confirm = false })
+
+local dap = require("dap")
+dap.adapters.codelldb = {
+	type = "executable",
+	command = "codelldb",
+}
 
 require("mason").setup({})
 require("mason-lspconfig").setup({
@@ -338,7 +346,7 @@ vim.keymap.set("n", "<leader>ep", "", {
 	end,
 })
 
--- UX
+-- UX / Session Management
 
 vim.pack.add({
 	{ src = gh("RRethy/vim-illuminate") },
@@ -677,6 +685,51 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Rust
 
 vim.pack.add({ gh("mrcjkb/rustaceanvim") }, { confirm = false })
+
+-- Testing
+
+vim.pack.add({
+	{ src = gh("nvim-neotest/neotest") },
+	{ src = gh("nvim-neotest/nvim-nio") },
+	{ src = gh("nvim-lua/plenary.nvim") },
+	{ src = gh("antoinemadec/FixCursorHold.nvim") },
+	{ src = gh("marilari88/neotest-vitest") },
+}, { confirm = false })
+
+require("neotest").setup({
+	consumers = {
+		overseer = require("neotest.consumers.overseer"),
+	},
+	adapters = {
+		require("rustaceanvim.neotest"),
+		require("neotest-vitest"),
+	},
+})
+
+vim.keymap.set("n", "<leader>Ts", function()
+	require("neotest").summary.toggle()
+end, { desc = "Neotest Summary" })
+vim.keymap.set("n", "<leader>Tw", function()
+	require("neotest").watch.toggle()
+end, { desc = "Neotest Run" })
+vim.keymap.set("n", "<leader>Tt", function()
+	require("neotest").run.run()
+end, { desc = "Run Nearest" })
+vim.keymap.set("n", "<leader>Tf", function()
+	require("neotest").run.run(vim.fn.expand("%"))
+end, { desc = "Run File" })
+
+-- Code Generation
+
+vim.pack.add({
+	{ src = gh("danymat/neogen") },
+}, { confirm = false })
+
+require("neogen").setup({
+	snippet_engine = "luasnip",
+})
+
+vim.keymap.set("n", "<leader>lD", "<cmd>Neogen<cr>", { desc = "Add Docstring" })
 
 -- LLMs
 

@@ -696,7 +696,7 @@ end)
 vim.schedule(function()
 	if llama_server_found then
 		vim.pack.add({
-			{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("^19.0.0") },
+			{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("^20.0.0") },
 		}, { confirm = false })
 
 		require("codecompanion").setup({
@@ -711,6 +711,29 @@ vim.schedule(function()
 								chat_url = "/v1/chat/completions",
 							},
 							handlers = {
+								form_messages = function(self, messages)
+									local system_content = {}
+									local other_messages = {}
+									for _, msg in ipairs(messages) do
+										if msg.role == "system" then
+											table.insert(system_content, msg.content)
+										else
+											table.insert(other_messages, msg)
+										end
+									end
+									local final_messages = {}
+									if #system_content > 0 then
+										table.insert(final_messages, {
+											role = "system",
+											content = table.concat(system_content, "\n\n"),
+										})
+									end
+									for _, msg in ipairs(other_messages) do
+										table.insert(final_messages, msg)
+									end
+									local openai = require("codecompanion.adapters.http.openai_compatible")
+									return openai.handlers.form_messages(self, final_messages)
+								end,
 								parse_message_meta = function(self, data)
 									local extra = data.extra
 									if extra and extra.reasoning_content then

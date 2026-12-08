@@ -17,13 +17,18 @@ registry.refresh(function()
 			then
 				goto continue
 			end
-
-			vim.notify(("Installing %q"):format(tool), vim.log.levels.INFO, { title = title })
+			vim.schedule(function()
+				vim.notify(("Installing %q"):format(tool), vim.log.levels.INFO, { title = title })
+			end)
 			pkg:install({ version = version }, function()
-				vim.notify(("Successfully Installed %q"):format(tool), vim.log.levels.INFO, { title = title })
+				vim.schedule(function()
+					vim.notify(("Successfully Installed %q"):format(tool), vim.log.levels.INFO, { title = title })
+				end)
 			end)
 		else
-			vim.notify(("%q is not in any mason registry"):format(tool), vim.log.levels.ERROR, { title = title })
+			vim.schedule(function()
+				vim.notify(("%q is not in any mason registry"):format(tool), vim.log.levels.ERROR, { title = title })
+			end)
 		end
 
 		::continue::

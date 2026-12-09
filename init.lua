@@ -920,3 +920,64 @@ vim.schedule(function()
 		vim.keymap.set({ "n", "v" }, "<leader>ai", "<cmd>CodeCompanion<CR>", { desc = "Code Companion Inline" })
 	end
 end)
+
+local minuet_server = vim.env.MINUET_SERVER or llama_server_url
+local minuet_model = vim.env.MINUET_MODEL or "PLACEHOLDER"
+local minuet_server_found = false
+
+vim.net.request(minuet_server .. "/v1/health", {}, function(err)
+	vim.notify("Connecting to " .. llama_server_url, vim.log.levels.DEBUG)
+	if err then
+		vim.notify("Couldn't connect to llama server" .. err, vim.log.levels.DEBUG)
+		return
+	end
+
+	minuet_server_found = true
+end)
+
+vim.schedule(function()
+	if minuet_server_found then
+		vim.pack.add({
+			{ src = gh("milanglacier/minuet-ai.nvim") },
+		}, { confirm = false })
+
+		require("minuet").setup({
+			virtualtext = {
+				auto_trigger_ft = { "*" },
+				keymap = {
+					accept = "<M-A>",
+					accept_line = "<M-a>",
+					accept_n_lines = "<M-z>",
+					prev = "<M-[>",
+					next = "<M-]>",
+					dismiss = "<M-e>",
+				},
+			},
+			provider = "openai_fim_compatible",
+			n_completions = 1,
+			context_window = 4096,
+			provider_options = {
+				openai_fim_compatible = {
+					api_key = "TERM",
+					name = "Llama.cpp",
+					end_point = minuet_server .. "/v1/completions",
+					model = minuet_model,
+					optional = {
+						max_tokens = 56,
+						top_p = 0.9,
+					},
+					template = {
+						prompt = function(context_before_cursor, context_after_cursor, _)
+							return "<|fim_prefix|>"
+								.. context_before_cursor
+								.. "<|fim_suffix|>"
+								.. context_after_cursor
+								.. "<|fim_middle|>"
+						end,
+						suffix = false,
+					},
+				},
+			},
+		})
+	end
+end)

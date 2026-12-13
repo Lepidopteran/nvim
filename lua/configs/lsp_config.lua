@@ -3,28 +3,10 @@ local servers = {
 	svelte = {
 
 		-- Typescript fix
-		on_attach = function(client, _)
-			vim.api.nvim_create_autocmd("BufWritePost", {
-				pattern = { "*.js", "*.ts" },
-				group = vim.api.nvim_create_augroup("svelte_ondidchangetsorjsfile", { clear = true }),
-				callback = function(ctx)
-					client.notify("$/onDidChangeTsOrJsFile", { uri = ctx.match })
-				end,
-			})
-		end,
-		capabilities = {
-			workspace = {
-				didChangeWatchedFiles = vim.fn.has("nvim-0.10") == 0 and { dynamicRegistration = true },
-			},
-		},
 	},
 
 	-- Spelling
-	typos_lsp = {
-		init_options = {
-			diagnosticSeverity = "hint",
-		},
-	},
+	typos_lsp = {},
 
 	-- C#
 	fsautocomplete = {},

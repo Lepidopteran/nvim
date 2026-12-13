@@ -57,11 +57,8 @@ gh = function(x)
 	return "https://github.com/" .. x
 end
 
-vim.pack.add({
-	{ src = gh("rebelot/kanagawa.nvim") },
-}, { confirm = false })
-
-vim.cmd("colorscheme kanagawa")
+vim.pack.add({ { src = gh("rebelot/kanagawa.nvim") } }, { confirm = false })
+vim.cmd.colorscheme("kanagawa")
 
 vim.pack.add({
 	{ src = gh("nvim-lualine/lualine.nvim") },
@@ -166,78 +163,59 @@ dap.adapters.codelldb = {
 	command = "codelldb",
 }
 
-require("mason").setup({})
+local servers = {
+	-- Lua
+	"lua_ls",
+
+	-- Markdown
+	"marksman",
+
+	-- Python
+
+	"basedpyright",
+	"ruff",
+
+	-- Web Dev
+	"biome",
+	"oxlint",
+	"html",
+	"cssls",
+	"ts_ls",
+	"tailwindcss",
+	"astro",
+	"svelte",
+
+	-- Config
+	"groovyls",
+	"jsonls",
+	"yamlls",
+
+	-- Formatting
+	"dprint",
+
+	-- Java
+	"jdtls",
+	"gradle_ls",
+
+	-- C/C++
+	"clangd",
+
+	-- C# disabled for now till the registry gets updated
+	-- "omnisharp",
+
+	-- Spelling
+	"typos_lsp",
+
+	-- UI
+	"slint_lsp",
+}
+
+require("mason").setup()
 require("mason-lspconfig").setup({
-	ensure_installed = {
-		-- Lua
-		"lua_ls",
-
-		-- Markdown
-		"marksman",
-
-		-- Python
-
-		"basedpyright",
-		"ruff",
-
-		-- Web Dev
-		"biome",
-		"oxlint",
-		"html",
-		"cssls",
-		"ts_ls",
-		"tailwindcss",
-		"astro",
-		"svelte",
-
-		-- Config
-		"groovyls",
-		"jsonls",
-		"yamlls",
-
-		-- Formatting
-		"dprint",
-
-		-- Java
-		"jdtls",
-		"gradle_ls",
-
-		-- C/C++
-		"clangd",
-
-		-- C# disabled for now till the registry gets updated
-		-- "omnisharp",
-
-		-- Spelling
-		"typos_lsp",
-
-		-- UI
-		"slint_lsp",
-	},
-
-	automatic_enable = {
-		"biome",
-		"oxlint",
-		"dprint",
-		"slint_lsp",
-		"html",
-		"cssls",
-		"tailwindcss",
-		"lua_ls",
-		"basedpyright",
-		"astro",
-		"svelte",
-		"clangd",
-		"jdtls",
-		"gdscript",
-		"jsonls",
-		"yamlls",
-		"ruff",
-		"gradle_ls",
-		"groovyls",
-		"ts_ls",
-	},
+	ensure_installed = servers,
 })
+
+vim.lsp.enable(servers)
 
 vim.schedule(function()
 	local Package = require("mason-core.package")
@@ -751,15 +729,6 @@ vim.api.nvim_create_autocmd("FileType", {
 	pattern = "lua",
 	once = true,
 	callback = function()
-		vim.pack.add({ { src = gh("folke/lazydev.nvim") } }, { confirm = false })
-
-		require("lazydev").setup({
-			library = {
-				"plenary",
-				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
-			},
-		})
-
 		require("blink.cmp").setup({
 			sources = {
 				per_filetype = {
@@ -943,17 +912,6 @@ vim.schedule(function()
 		}, { confirm = false })
 
 		require("minuet").setup({
-			virtualtext = {
-				auto_trigger_ft = { "*" },
-				keymap = {
-					accept = "<M-A>",
-					accept_line = "<M-a>",
-					accept_n_lines = "<M-z>",
-					prev = "<M-[>",
-					next = "<M-]>",
-					dismiss = "<M-e>",
-				},
-			},
 			provider = "openai_fim_compatible",
 			n_completions = 1,
 			context_window = 4096,
@@ -976,6 +934,23 @@ vim.schedule(function()
 								.. "<|fim_middle|>"
 						end,
 						suffix = false,
+					},
+				},
+			},
+		})
+
+		require("blink-cmp").setup({
+			keymap = {
+				["<A-y>"] = require("minuet").make_blink_map(),
+			},
+			sources = {
+				providers = {
+					minuet = {
+						name = "minuet",
+						module = "minuet.blink",
+						async = true,
+						timeout_ms = 3000,
+						score_offset = 50,
 					},
 				},
 			},

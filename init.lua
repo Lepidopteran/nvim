@@ -114,6 +114,7 @@ miniclue.setup({
 
 require("mini.notify").setup()
 require("mini.pick").setup()
+require("mini.animate").setup()
 
 vim.ui.select = require("mini.pick").ui_select
 

@@ -159,64 +159,69 @@ vim.pack.add({
 }, { confirm = false })
 
 local dap = require("dap")
+
 dap.adapters.codelldb = {
 	type = "executable",
 	command = "codelldb",
 }
 
-local servers = {
-	-- Lua
-	"lua_ls",
-
-	-- Markdown
-	"marksman",
-
-	-- Python
-
-	"basedpyright",
-	"ruff",
-
-	-- Web Dev
-	"biome",
-	"oxlint",
-	"html",
-	"cssls",
-	"ts_ls",
-	"tailwindcss",
-	"astro",
-	"svelte",
-
-	-- Config
-	"groovyls",
-	"jsonls",
-	"yamlls",
-
-	-- Formatting
-	"dprint",
-
-	-- Java
-	"jdtls",
-	"gradle_ls",
-
-	-- C/C++
-	"clangd",
-
-	-- C# disabled for now till the registry gets updated
-	-- "omnisharp",
-
-	-- Spelling
-	"typos_lsp",
-
-	-- UI
-	"slint_lsp",
+dap.adapters.godot = {
+	type = "server",
+	host = "127.0.0.1",
+	port = "6006",
 }
 
 require("mason").setup()
 require("mason-lspconfig").setup({
-	ensure_installed = servers,
+	ensure_installed = {
+		-- Lua
+		"lua_ls",
+
+		-- Markdown
+		"marksman",
+
+		-- Python
+
+		"basedpyright",
+		"ruff",
+
+		-- Web Dev
+		"biome",
+		"oxlint",
+		"html",
+		"cssls",
+		"ts_ls",
+		"tailwindcss",
+		"astro",
+		"svelte",
+
+		-- Config
+		"groovyls",
+		"jsonls",
+		"yamlls",
+
+		-- Formatting
+		"dprint",
+
+		-- Java
+		"jdtls",
+		"gradle_ls",
+
+		-- C/C++
+		"clangd",
+
+		-- C# disabled for now till the registry gets updated
+		-- "omnisharp",
+
+		-- Spelling
+		"typos_lsp",
+
+		-- UI
+		"slint_lsp",
+	},
 })
 
-vim.lsp.enable(servers)
+vim.lsp.enable("gdscript")
 
 -- Install tools lazily
 

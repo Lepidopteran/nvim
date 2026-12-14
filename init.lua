@@ -53,7 +53,7 @@ vim.keymap.set("n", "<leader>bp", "<cmd>bprevious<cr>", { silent = true, noremap
 -- Filesystem group (header)
 vim.keymap.set("n", "<leader>e", "", { silent = true, noremap = true, desc = "Filesystem" })
 
-gh = function(x)
+local gh = function(x)
 	return "https://github.com/" .. x
 end
 
@@ -217,13 +217,37 @@ require("mason-lspconfig").setup({
 
 vim.lsp.enable(servers)
 
+-- Install tools lazily
+
 vim.schedule(function()
 	local Package = require("mason-core.package")
 	local registry = require("mason-registry")
 	local title = "Tool Installer"
 
+	local tools = {
+		-- Formatting Tools
+		"clang-format",
+		"csharpier",
+		"fantomas",
+		"oxfmt",
+		"prettier",
+		"prettierd",
+		"stylua",
+		"xmlformatter",
+
+		-- Linters and Analyzers
+		"sqlfluff",
+
+		-- Debugging Tools
+		"netcoredbg",
+		"codelldb",
+
+		-- Other Tools
+		"tree-sitter-cli",
+	}
+
 	registry.refresh(function()
-		for _, tool in pairs(require("configs.tools")) do
+		for _, tool in pairs(tools) do
 			local package_name, version = Package.Parse(tool)
 			local ok, pkg = pcall(registry.get_package, package_name)
 
@@ -231,10 +255,7 @@ vim.schedule(function()
 				local package_version = pkg:get_installed_version()
 				local package_latest = pkg:get_latest_version()
 
-				if
-					pkg:is_installed()
-					and (version == nil or package_version == version or package_version == package_latest)
-				then
+				if pkg:is_installed() and (version == nil or package_version == package_latest) then
 					goto continue
 				end
 				vim.notify(("Installing %q"):format(tool), vim.log.levels.INFO, { title = title })

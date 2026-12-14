@@ -119,7 +119,7 @@ vim.ui.select = require("mini.pick").ui_select
 
 require("lualine").setup({
 	sections = {
-		lualine_x = { "overseer" },
+		lualine_x = { "overseer", "filetype" },
 	},
 })
 

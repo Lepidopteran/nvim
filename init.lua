@@ -239,6 +239,7 @@ vim.schedule(function()
 		"prettierd",
 		"stylua",
 		"xmlformatter",
+		"gdscript-formatter",
 
 		-- Linters and Analyzers
 		"sqlfluff",
@@ -335,6 +336,7 @@ require("conform").setup({
 		fsharp = { "fantomas" },
 		python = { "ruff_fix", "ruff_format", "ruff_organize_imports", stop_after_first = false },
 		sql = { "sqlfluff" },
+		gdscript = { "gdscript-formatter" },
 	},
 	formatters = {
 		dprint = {
